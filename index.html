@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Braveheart Trading — Learn Real Trading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E2C47A;
+    --gold-dim: #8A6E30;
+    --black: #0A0A0A;
+    --black-2: #111111;
+    --black-3: #181818;
+    --border: rgba(201,168,76,0.15);
+    --border-subtle: rgba(255,255,255,0.06);
+    --text: #F0EDE6;
+    --text-muted: #7A7468;
+    --text-dim: #3A3530;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+  }
+
+  /* Noise overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 900;
+    opacity: 0.4;
+  }
+
+  /* ─── GRID BACKGROUND ─── */
+  .bg-grid {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+    background-size: 72px 72px;
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 10%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* ─── CORNER GLOW ─── */
+  .glow-tl {
+    position: fixed; top: -160px; left: -160px;
+    width: 560px; height: 560px;
+    background: radial-gradient(circle, rgba(201,168,76,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .glow-br {
+    position: fixed; bottom: -200px; right: -100px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(201,168,76,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: 56px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .nav-logo {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none;
+  }
+
+  .logo-mark {
+    width: 32px; height: 32px;
+    border: 1.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 13px; font-weight: 700;
+    color: var(--gold);
+    position: relative; flex-shrink: 0;
+  }
+  .logo-mark::before {
+    content: '';
+    position: absolute; inset: 3px;
+    border: 1px solid rgba(201,168,76,0.25);
+  }
+
+  .logo-wordmark { display: flex; flex-direction: column; }
+  .logo-wordmark .w1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 12px; font-weight: 600;
+    color: var(--text); letter-spacing: 1.5px;
+    text-transform: uppercase; line-height: 1.1;
+  }
+  .logo-wordmark .w2 {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px; color: var(--gold);
+    letter-spacing: 3px; text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex; align-items: center; gap: 28px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+
+  .nav-members {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; font-weight: 500;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: var(--black);
+    background: var(--gold);
+    padding: 7px 18px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .nav-members:hover { background: var(--gold-light); }
+
+  /* ─── MAIN LAYOUT ─── */
+  .page {
+    position: fixed; inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 56px;
+  }
+
+  /* ─── LEFT PANEL ─── */
+  .left {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0 64px 0 64px;
+    border-right: 1px solid var(--border-subtle);
+    position: relative;
+  }
+
+  .eyebrow {
+    display: flex; align-items: center; gap: 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold); margin-bottom: 28px;
+    animation: fadeUp 0.7s ease both;
+  }
+  .eyebrow::before {
+    content: '';
+    width: 28px; height: 1px;
+    background: var(--gold); flex-shrink: 0;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(42px, 4.5vw, 68px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    margin-bottom: 24px;
+    animation: fadeUp 0.7s 0.08s ease both;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .sub {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    max-width: 420px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.7s 0.16s ease both;
+    font-weight: 300;
+  }
+
+  /* ─── EMAIL FORM ─── */
+  .form-wrap {
+    animation: fadeUp 0.7s 0.24s ease both;
+  }
+
+  .form-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .email-form {
+    display: flex;
+    max-width: 440px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .email-form:focus-within { border-color: var(--gold); }
+
+  .email-form input {
+    flex: 1;
+    background: var(--black-2);
+    border: none;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 14px 20px;
+    outline: none;
+    letter-spacing: 0.5px;
+  }
+  .email-form input::placeholder { color: var(--text-dim); }
+
+  .email-form button {
+    background: var(--gold);
+    color: var(--black);
+    border: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; font-weight: 500;
+    letter-spacing: 2px; text-transform: uppercase;
+    padding: 14px 24px;
+    cursor: pointer;
+    transition: background 0.2s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .email-form button:hover { background: var(--gold-light); }
+
+  .form-disclaimer {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+    margin-top: 12px;
+  }
+
+  /* ─── TRUST ROW ─── */
+  .trust-row {
+    display: flex; gap: 32px;
+    margin-top: 48px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border-subtle);
+    animation: fadeUp 0.7s 0.32s ease both;
+    flex-wrap: wrap;
+  }
+
+  .trust-item {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .trust-dot {
+    width: 4px; height: 4px;
+    background: var(--gold); border-radius: 50%; flex-shrink: 0;
+  }
+  .trust-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 1.5px;
+    color: var(--text-dim); text-transform: uppercase;
+  }
+
+  /* ─── RIGHT PANEL ─── */
+  .right {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 0 64px;
+    gap: 0;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Decorative chart mockup */
+  .chart-mockup {
+    width: 100%;
+    max-width: 480px;
+    background: var(--black-2);
+    border: 1px solid var(--border-subtle);
+    position: relative;
+    animation: fadeIn 1s 0.3s ease both;
+    flex-shrink: 0;
+  }
+
+  .chart-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .chart-pair {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px; letter-spacing: 1.5px;
+    color: var(--text); font-weight: 500;
+  }
+
+  .chart-tf {
+    display: flex; gap: 6px;
+  }
+  .tf-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px; letter-spacing: 1px;
+    color: var(--text-dim);
+    padding: 3px 7px;
+    border: 1px solid transparent;
+    cursor: default;
+  }
+  .tf-btn.active {
+    color: var(--gold);
+    border-color: var(--border);
+  }
+
+  .chart-price-area {
+    padding: 14px 18px 8px;
+    display: flex; align-items: baseline; gap: 8px;
+  }
+  .chart-price {
+    font-family: 'DM Mono', monospace;
+    font-size: 22px; font-weight: 500; color: var(--text);
+    letter-spacing: 1px;
+  }
+  .chart-change {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #5DAF77;
+    letter-spacing: 1px;
+  }
+
+  /* SVG candlestick chart */
+  .chart-svg-wrap {
+    padding: 0 8px 8px;
+    position: relative;
+  }
+
+  .chart-annotation {
+    position: absolute;
+    font-family: 'DM Mono', monospace;
+    font-size: 8px; letter-spacing: 1px;
+    color: var(--gold);
+    background: rgba(10,10,10,0.85);
+    border: 1px solid var(--border);
+    padding: 3px 8px;
+    white-space: nowrap;
+  }
+  .ann-fvg  { top: 30px; left: 30px; }
+  .ann-ob   { top: 90px; right: 20px; }
+  .ann-bos  { bottom: 50px; left: 50px; }
+
+  /* Content cards below chart */
+  .content-cards {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 1px; background: var(--border-subtle);
+    border: 1px solid var(--border-subtle);
+    border-top: none;
+    width: 100%;
+    max-width: 480px;
+    animation: fadeIn 1s 0.5s ease both;
+  }
+
+  .content-card {
+    background: var(--black-3);
+    padding: 16px 18px;
+  }
+
+  .cc-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold-dim);
+    margin-bottom: 6px;
+  }
+  .cc-val {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px; font-weight: 700; color: var(--text);
+    line-height: 1;
+  }
+  .cc-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px; color: var(--text-dim);
+    letter-spacing: 0.5px; margin-top: 4px;
+  }
+
+  /* Right side decorative accent */
+  .right-accent {
+    position: absolute; top: 50%; right: -1px;
+    transform: translateY(-50%);
+    width: 3px; height: 80px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+  }
+
+  /* ─── SUCCESS STATE ─── */
+  .success-msg {
+    display: none;
+    flex-direction: column; gap: 12px;
+    animation: fadeUp 0.5s ease both;
+    max-width: 440px;
+  }
+
+  .success-icon {
+    width: 40px; height: 40px;
+    border: 1px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--gold); font-size: 18px;
+  }
+
+  .success-head {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 600; color: var(--text);
+  }
+  .success-body {
+    font-size: 14px; color: var(--text-muted); line-height: 1.7;
+  }
+
+  /* ─── BOTTOM BAR ─── */
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px;
+    border-top: 1px solid var(--border-subtle);
+    z-index: 50;
+  }
+
+  .bottom-left {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 1px;
+    color: var(--text-dim);
+  }
+
+  .bottom-links {
+    display: flex; gap: 24px; list-style: none;
+  }
+  .bottom-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px; letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-dim); text-decoration: none;
+    transition: color 0.2s;
+  }
+  .bottom-links a:hover { color: var(--gold); }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    html, body { overflow: auto; }
+    .page {
+      position: relative; grid-template-columns: 1fr;
+      height: auto; padding-top: 56px;
+    }
+    .left {
+      padding: 48px 24px 40px;
+      border-right: none;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .right { padding: 40px 24px; }
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+    .content-cards { max-width: 100%; }
+    .chart-mockup { max-width: 100%; }
+    .bottom-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="glow-tl"></div>
+<div class="glow-br"></div>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="logo-mark">BHT</div>
+    <div class="logo-wordmark">
+      <span class="w1">Braveheart</span>
+      <span class="w2">Trading</span>
+    </div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="about.html">About</a></li>
+    <li><a href="courses.html">Courses</a></li>
+    <li><a href="results.html">Results</a></li>
+    <li><a href="notes.html">Notes</a></li>
+    <li><a href="affiliates.html">Affiliates</a></li>
+    <li><a href="contribute.html">Contribute</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="braveheart-dashboard.html" class="nav-members">Members →</a>
+</nav>
+
+<!-- ─── PAGE ─── -->
+<div class="page">
+
+  <!-- LEFT -->
+  <div class="left">
+    <p class="eyebrow">Free Weekly Education</p>
+
+    <h1>
+      Learn to trade<br>
+      <em>the right way.</em><br>
+      No shortcuts.
+    </h1>
+
+    <p class="sub">
+      Most trading education sells you signals, not skills. The BHT weekly brief teaches you real institutional methodology — market structure, price action, and the thinking behind every setup.
+    </p>
+
+    <div class="form-wrap">
+      <label class="form-label">Get the free weekly brief</label>
+      <div class="email-form" id="emailForm">
+        <input type="email" id="emailInput" placeholder="your@email.com" autocomplete="email">
+        <button onclick="handleSubmit()">Join Free →</button>
+      </div>
+      <p class="form-disclaimer">No spam. One email per week. Unsubscribe anytime.</p>
+    </div>
+
+    <div class="success-msg" id="successMsg">
+      <div class="success-icon">✓</div>
+      <div class="success-head">You're in.</div>
+      <p class="success-body">Your first issue lands this week. In the meantime, explore the notes, results, and free resources above.</p>
+    </div>
+
+    <div class="trust-row">
+      <div class="trust-item">
+        <div class="trust-dot"></div>
+        <span class="trust-text">Real methodology</span>
+      </div>
+      <div class="trust-item">
+        <div class="trust-dot"></div>
+        <span class="trust-text">No signals</span>
+      </div>
+      <div class="trust-item">
+        <div class="trust-dot"></div>
+        <span class="trust-text">50+ hours of content</span>
+      </div>
+      <div class="trust-item">
+        <div class="trust-dot"></div>
+        <span class="trust-text">3 structured levels</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right">
+    <div class="right-accent"></div>
+
+    <!-- Chart Mockup -->
+    <div class="chart-mockup">
+      <div class="chart-header">
+        <span class="chart-pair">EURUSD</span>
+        <div class="chart-tf">
+          <span class="tf-btn">M</span>
+          <span class="tf-btn">W</span>
+          <span class="tf-btn active">D</span>
+          <span class="tf-btn">4H</span>
+          <span class="tf-btn">1H</span>
+        </div>
+      </div>
+      <div class="chart-price-area">
+        <span class="chart-price">1.0847</span>
+        <span class="chart-change">+0.38%</span>
+      </div>
+
+      <div class="chart-svg-wrap">
+        <!-- Annotation labels -->
+        <div class="chart-annotation ann-fvg">FVG — Unfilled</div>
+        <div class="chart-annotation ann-ob">Order Block</div>
+        <div class="chart-annotation ann-bos">BOS ↗ Confirmed</div>
+
+        <svg viewBox="0 0 460 200" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+          <!-- FVG zone -->
+          <rect x="0" y="22" width="460" height="28" fill="rgba(201,168,76,0.06)"/>
+          <!-- OB zone -->
+          <rect x="280" y="78" width="80" height="22" fill="rgba(201,168,76,0.08)" stroke="rgba(201,168,76,0.2)" stroke-width="0.5"/>
+
+          <!-- Price line -->
+          <polyline points="0,160 30,155 60,148 90,152 120,142 150,135 180,128 210,138 240,125 260,115 285,108 310,118 330,105 355,95 380,88 410,80 440,72 460,68"
+            stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Wicks / candles simplified -->
+          <g stroke="#5DAF77" stroke-width="1">
+            <line x1="30" y1="150" x2="30" y2="163"/>
+            <line x1="60" y1="142" x2="60" y2="156"/>
+            <line x1="120" y1="136" x2="120" y2="148"/>
+            <line x1="180" y1="122" x2="180" y2="135"/>
+            <line x1="240" y1="118" x2="240" y2="130"/>
+            <line x1="330" y1="99" x2="330" y2="112"/>
+            <line x1="380" y1="82" x2="380" y2="95"/>
+            <line x1="440" y1="65" x2="440" y2="78"/>
+          </g>
+          <g stroke="#C05050" stroke-width="1">
+            <line x1="90" y1="145" x2="90" y2="158"/>
+            <line x1="150" y1="129" x2="150" y2="142"/>
+            <line x1="210" y1="130" x2="210" y2="144"/>
+            <line x1="285" y1="102" x2="285" y2="116"/>
+            <line x1="310" y1="111" x2="310" y2="124"/>
+            <line x1="355" y1="89" x2="355" y2="102"/>
+            <line x1="410" y1="74" x2="410" y2="87"/>
+          </g>
+
+          <!-- BOS arrow -->
+          <path d="M200,138 L340,98" stroke="rgba(201,168,76,0.4)" stroke-width="1" stroke-dasharray="4 3"/>
+          <polygon points="340,94 348,102 332,104" fill="rgba(201,168,76,0.5)"/>
+
+          <!-- Grid lines -->
+          <line x1="0" y1="50" x2="460" y2="50" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+          <line x1="0" y1="100" x2="460" y2="100" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+          <line x1="0" y1="150" x2="460" y2="150" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+
+          <!-- Price labels -->
+          <text x="446" y="53" fill="rgba(255,255,255,0.15)" font-family="monospace" font-size="7">1.0880</text>
+          <text x="446" y="103" fill="rgba(255,255,255,0.15)" font-family="monospace" font-size="7">1.0840</text>
+          <text x="446" y="153" fill="rgba(255,255,255,0.15)" font-family="monospace" font-size="7">1.0800</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Stats cards -->
+    <div class="content-cards">
+      <div class="content-card">
+        <div class="cc-label">Content Library</div>
+        <div class="cc-val">50+</div>
+        <div class="cc-sub">Hours of video</div>
+      </div>
+      <div class="content-card">
+        <div class="cc-label">Curriculum Levels</div>
+        <div class="cc-val">3</div>
+        <div class="cc-sub">Beginner → Advanced</div>
+      </div>
+      <div class="content-card">
+        <div class="cc-label">Brief Frequency</div>
+        <div class="cc-val">Weekly</div>
+        <div class="cc-sub">Every Monday</div>
+      </div>
+      <div class="content-card">
+        <div class="cc-label">Methodology</div>
+        <div class="cc-val">Real</div>
+        <div class="cc-sub">No signals. No hype.</div>
+      </div>
+    </div>
+
+  </div><!-- /right -->
+
+</div><!-- /page -->
+
+<!-- ─── BOTTOM BAR ─── -->
+<div class="bottom-bar">
+  <span class="bottom-left">© 2026 Braveheart Trading</span>
+  <ul class="bottom-links">
+    <li><a href="about.html">About</a></li>
+    <li><a href="courses.html">Courses</a></li>
+    <li><a href="results.html">Results</a></li>
+    <li><a href="notes.html">Notes</a></li>
+    <li><a href="affiliates.html">Affiliates</a></li>
+    <li><a href="contribute.html">Contribute</a></li>
+    <li><a href="contact.html">Contact</a></li>
+    <li><a href="braveheart-dashboard.html">Members</a></li>
+  </ul>
+</div>
+
+<script>
+  function handleSubmit() {
+    const input = document.getElementById('emailInput');
+    const form = document.getElementById('emailForm');
+    const label = form.previousElementSibling;
+    const disclaimer = form.nextElementSibling;
+    const success = document.getElementById('successMsg');
+    const trustRow = document.querySelector('.trust-row');
+
+    if (!input.value || !input.value.includes('@')) {
+      input.style.borderLeft = '2px solid #C05050';
+      input.focus();
+      return;
+    }
+
+    form.style.display = 'none';
+    label.style.display = 'none';
+    disclaimer.style.display = 'none';
+    success.style.display = 'flex';
+  }
+
+  document.getElementById('emailInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') handleSubmit();
+    this.style.borderLeft = '';
+  });
+</script>
+</body>
+</html>

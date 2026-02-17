@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BHT — Member Vault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E2C47A;
+    --gold-dim: #8A6E30;
+    --gold-bg: rgba(201,168,76,0.06);
+    --black: #0A0A0A;
+    --black-2: #111111;
+    --black-3: #181818;
+    --black-4: #202020;
+    --surface: #141414;
+    --border: rgba(201,168,76,0.15);
+    --border-subtle: rgba(255,255,255,0.06);
+    --text: #F0EDE6;
+    --text-muted: #7A7468;
+    --text-dim: #3A3530;
+    --sidebar-w: 260px;
+    --header-h: 56px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    display: grid;
+    grid-template-rows: var(--header-h) 1fr;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    grid-column: 1 / -1;
+    background: rgba(10,10,10,0.95);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(20px);
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    border: 1.5px solid var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    position: relative;
+  }
+
+  .logo-mark::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border: 1px solid rgba(201,168,76,0.25);
+  }
+
+  .header-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  .header-divider {
+    width: 1px;
+    height: 20px;
+    background: var(--border-subtle);
+  }
+
+  .header-section-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .header-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--black-3);
+    border: 1px solid var(--border-subtle);
+    padding: 7px 14px;
+    cursor: text;
+    transition: border-color 0.2s;
+  }
+
+  .header-search:focus-within { border-color: var(--border); }
+
+  .header-search input {
+    background: none;
+    border: none;
+    outline: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text);
+    letter-spacing: 0.5px;
+    width: 160px;
+  }
+
+  .header-search input::placeholder { color: var(--text-dim); }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    background: var(--gold-bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    cursor: pointer;
+  }
+
+  .home-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .home-link:hover { color: var(--gold); }
+
+  /* ─── SIDEBAR ─── */
+  aside {
+    background: var(--black-2);
+    border-right: 1px solid var(--border-subtle);
+    overflow-y: auto;
+    padding: 28px 0 40px;
+    position: sticky;
+    top: var(--header-h);
+    height: calc(100vh - var(--header-h));
+  }
+
+  .sidebar-section {
+    margin-bottom: 8px;
+  }
+
+  .sidebar-section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 16px 20px 8px;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-decoration: none;
+    position: relative;
+  }
+
+  .sidebar-item:hover { background: var(--black-3); }
+
+  .sidebar-item.active {
+    background: var(--gold-bg);
+  }
+
+  .sidebar-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--gold);
+  }
+
+  .sidebar-icon {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    opacity: 0.4;
+  }
+
+  .sidebar-item.active .sidebar-icon { opacity: 1; }
+  .sidebar-item:hover .sidebar-icon { opacity: 0.7; }
+
+  .sidebar-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    transition: color 0.15s;
+    font-weight: 400;
+    flex: 1;
+  }
+
+  .sidebar-item.active .sidebar-label { color: var(--text); }
+  .sidebar-item:hover .sidebar-label { color: var(--text); }
+
+  .sidebar-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 0.5px;
+    background: var(--gold);
+    color: var(--black);
+    padding: 2px 6px;
+    font-weight: 500;
+  }
+
+  .sidebar-badge.new { background: var(--gold); }
+  .sidebar-badge.count { background: var(--black-4); color: var(--text-muted); border: 1px solid var(--border-subtle); }
+
+  .sidebar-divider {
+    height: 1px;
+    background: var(--border-subtle);
+    margin: 12px 20px;
+  }
+
+  /* ─── MAIN CONTENT ─── */
+  main {
+    overflow-y: auto;
+    background: var(--black);
+    padding: 0;
+  }
+
+  /* ─── VIEWS (show/hide) ─── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ─── DASHBOARD HOME ─── */
+  .dash-home {
+    padding: 48px;
+  }
+
+  .dash-welcome {
+    margin-bottom: 48px;
+  }
+
+  .dash-welcome-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+
+  .dash-welcome h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .dash-welcome p {
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 560px;
+    line-height: 1.7;
+  }
+
+  .dash-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border-subtle);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 48px;
+  }
+
+  .dash-stat {
+    background: var(--black-2);
+    padding: 28px 32px;
+    transition: background 0.2s;
+  }
+
+  .dash-stat:hover { background: var(--black-3); }
+
+  .dash-stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .dash-stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  /* ─── CONTINUE WATCHING ─── */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .section-label a {
+    color: var(--gold-dim);
+    text-decoration: none;
+    font-size: 8px;
+    transition: color 0.2s;
+  }
+
+  .section-label a:hover { color: var(--gold); }
+
+  .continue-card {
+    background: var(--black-2);
+    border: 1px solid var(--border-subtle);
+    padding: 28px 32px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    margin-bottom: 48px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .continue-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--gold);
+  }
+
+  .continue-card:hover { background: var(--black-3); border-color: var(--border); }
+
+  .continue-thumb {
+    width: 120px;
+    height: 72px;
+    background: var(--black-4);
+    border: 1px solid var(--border-subtle);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .play-btn {
+    width: 0;
+    height: 0;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-left: 18px solid var(--gold);
+    opacity: 0.7;
+  }
+
+  .continue-meta { flex: 1; }
+
+  .continue-course {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 8px;
+  }
+
+  .continue-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .continue-progress-bar {
+    height: 2px;
+    background: var(--black-4);
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .continue-progress-fill {
+    height: 100%;
+    background: var(--gold);
+    width: 42%;
+  }
+
+  .continue-progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+    margin-top: 6px;
+  }
+
+  /* ─── RECENT UPDATES ─── */
+  .updates-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--border-subtle);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 48px;
+  }
+
+  .update-item {
+    background: var(--black-2);
+    padding: 20px 28px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .update-item:hover { background: var(--black-3); }
+
+  .update-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--gold);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 6px;
+  }
+
+  .update-dot.read {
+    background: transparent;
+    border: 1px solid var(--text-dim);
+  }
+
+  .update-content { flex: 1; }
+
+  .update-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 4px;
+  }
+
+  .update-title {
+    font-size: 13px;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .update-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+
+  /* ─── COURSE VIEW ─── */
+  .course-view {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    min-height: calc(100vh - var(--header-h));
+  }
+
+  .course-main { border-right: 1px solid var(--border-subtle); }
+
+  .video-area {
+    background: #000;
+    aspect-ratio: 16/9;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    max-height: 420px;
+  }
+
+  .video-area:hover .play-overlay { opacity: 1; }
+
+  .play-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.3);
+    opacity: 0.8;
+    transition: opacity 0.2s;
+  }
+
+  .play-circle {
+    width: 64px;
+    height: 64px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .play-triangle {
+    width: 0;
+    height: 0;
+    border-top: 12px solid transparent;
+    border-bottom: 12px solid transparent;
+    border-left: 22px solid var(--gold);
+    margin-left: 4px;
+  }
+
+  .video-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(201,168,76,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,168,76,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  .course-meta-bar {
+    padding: 28px 36px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .course-meta-course {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .course-meta-course span {
+    color: var(--text-dim);
+  }
+
+  .course-meta-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+
+  .course-meta-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .meta-action-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--black-3);
+    border: 1px solid var(--border-subtle);
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .meta-action-btn:hover { border-color: var(--border); color: var(--text); }
+
+  .meta-action-btn.primary {
+    background: var(--gold);
+    color: var(--black);
+    border-color: var(--gold);
+    font-weight: 500;
+  }
+
+  .meta-action-btn.primary:hover { background: var(--gold-light); }
+
+  .progress-section {
+    padding: 20px 36px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 2px;
+    background: var(--black-4);
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--gold);
+    width: 42%;
+    transition: width 0.4s;
+  }
+
+  .progress-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .course-nav-btns {
+    display: flex;
+    gap: 1px;
+  }
+
+  .course-nav-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--black-3);
+    border: 1px solid var(--border-subtle);
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .course-nav-btn:hover { border-color: var(--border); color: var(--text); }
+
+  /* ─── NOTES / RESOURCES TAB ─── */
+  .tab-bar {
+    display: flex;
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 0 36px;
+  }
+
+  .tab {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 14px 0;
+    margin-right: 32px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  .tab:hover { color: var(--text); }
+
+  .tab-content {
+    padding: 28px 36px;
+  }
+
+  .lesson-description {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.8;
+    margin-bottom: 24px;
+    max-width: 680px;
+  }
+
+  .resource-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .resource-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--black-2);
+    border: 1px solid var(--border-subtle);
+    padding: 14px 18px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+
+  .resource-item:hover { border-color: var(--border); }
+
+  .resource-icon {
+    width: 28px;
+    height: 28px;
+    background: var(--gold-bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 11px;
+  }
+
+  .resource-meta { flex: 1; }
+  .resource-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--text);
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .resource-type {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+  }
+
+  /* ─── CURRICULUM SIDEBAR ─── */
+  .curriculum-panel {
+    overflow-y: auto;
+    max-height: calc(100vh - var(--header-h));
+  }
+
+  .curriculum-header {
+    padding: 20px 20px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    position: sticky;
+    top: 0;
+    background: var(--black-2);
+    z-index: 2;
+  }
+
+  .curriculum-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .curriculum-progress {
+    height: 2px;
+    background: var(--black-4);
+  }
+
+  .curriculum-progress-fill {
+    height: 100%;
+    background: var(--gold);
+    width: 42%;
+  }
+
+  .curriculum-progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+    margin-top: 6px;
+  }
+
+  .curriculum-section {
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .curriculum-section-header {
+    padding: 14px 20px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.15s;
+  }
+
+  .curriculum-section-header:hover { background: var(--black-3); }
+
+  .csection-name {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    flex: 1;
+  }
+
+  .csection-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    color: var(--text-dim);
+    margin-right: 12px;
+  }
+
+  .csection-chevron {
+    color: var(--text-dim);
+    transition: transform 0.2s;
+    font-size: 10px;
+  }
+
+  .curriculum-section.open .csection-chevron { transform: rotate(180deg); }
+
+  .curriculum-lessons {
+    display: none;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .curriculum-section.open .curriculum-lessons { display: block; }
+
+  .curriculum-lesson {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-bottom: 1px solid var(--border-subtle);
+    text-decoration: none;
+  }
+
+  .curriculum-lesson:last-child { border-bottom: none; }
+  .curriculum-lesson:hover { background: var(--black-3); }
+  .curriculum-lesson.active { background: var(--gold-bg); }
+
+  .lesson-status {
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--text-dim);
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lesson-status.done {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .lesson-status.active {
+    border-color: var(--gold);
+  }
+
+  .lesson-status.done svg { display: block; }
+  .lesson-status svg { display: none; }
+
+  .lesson-info { flex: 1; }
+  .lesson-name {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.3;
+    margin-bottom: 3px;
+  }
+
+  .curriculum-lesson.active .lesson-name { color: var(--text); }
+
+  .lesson-duration {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    color: var(--text-dim);
+  }
+
+  /* ─── SESSIONS PAGE ─── */
+  .sessions-view {
+    padding: 48px;
+  }
+
+  .sessions-filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    background: var(--black-2);
+    border: 1px solid var(--border-subtle);
+    padding: 8px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .filter-btn:hover { border-color: var(--border); color: var(--text); }
+  .filter-btn.active { background: var(--gold-bg); border-color: var(--border); color: var(--gold); }
+
+  .sessions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1px;
+    background: var(--border-subtle);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .session-card {
+    background: var(--black-2);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .session-card:hover { background: var(--black-3); }
+
+  .session-thumb {
+    aspect-ratio: 16/9;
+    background: var(--black-4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .session-thumb-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.2);
+  }
+
+  .session-play {
+    width: 0;
+    height: 0;
+    border-top: 10px solid transparent;
+    border-bottom: 10px solid transparent;
+    border-left: 18px solid var(--gold);
+    opacity: 0.6;
+  }
+
+  .session-duration-badge {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: rgba(0,0,0,0.8);
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text);
+    padding: 3px 8px;
+    letter-spacing: 0.5px;
+  }
+
+  .session-info {
+    padding: 20px 24px;
+  }
+
+  .session-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 8px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 8px;
+  }
+
+  .session-title {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.4;
+    margin-bottom: 8px;
+    font-weight: 400;
+  }
+
+  .session-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+  }
+
+  /* ─── UPDATES PAGE ─── */
+  .updates-view {
+    padding: 48px;
+    max-width: 760px;
+  }
+
+  .update-post {
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 40px 0;
+  }
+
+  .update-post:first-child { padding-top: 0; }
+
+  .update-post-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .update-post-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    background: var(--gold-bg);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+  }
+
+  .update-post-date {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  .update-post-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 16px;
+    line-height: 1.3;
+  }
+
+  .update-post-body {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.9;
+  }
+
+  .update-post-body p { margin-bottom: 14px; }
+  .update-post-body p:last-child { margin-bottom: 0; }
+
+  .update-post-body strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--black-2); }
+  ::-webkit-scrollbar-thumb { background: var(--black-4); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 900px) {
+    body { grid-template-columns: 1fr; }
+    aside { display: none; }
+    .course-view { grid-template-columns: 1fr; }
+    .curriculum-panel { display: none; }
+    .dash-stats { grid-template-columns: 1fr 1fr; }
+    .dash-home, .sessions-view, .updates-view { padding: 28px; }
+    .updates-view { max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header>
+  <div class="header-left">
+    <a href="braveheart-landing.html" style="display:flex;align-items:center;gap:12px;text-decoration:none;">
+      <div class="logo-mark">BHT</div>
+    </a>
+    <div class="header-divider"></div>
+    <span class="header-brand">Member Vault</span>
+    <div class="header-divider"></div>
+    <span class="header-section-name" id="current-section-name">Dashboard</span>
+  </div>
+  <div class="header-right">
+    <div class="header-search">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" style="opacity:.4;flex-shrink:0"><circle cx="5" cy="5" r="4" stroke="#F0EDE6" stroke-width="1.2"/><path d="M8.5 8.5l2 2" stroke="#F0EDE6" stroke-width="1.2" stroke-linecap="round"/></svg>
+      <input type="text" placeholder="Search content...">
+    </div>
+    <a href="braveheart-landing.html" class="home-link">← Public Site</a>
+    <div class="avatar">OB</div>
+  </div>
+</header>
+
+<!-- ─── SIDEBAR ─── -->
+<aside>
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Overview</div>
+    <a class="sidebar-item active" onclick="showView('home', 'Dashboard', this)">
+      <svg class="sidebar-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="1" width="5" height="5"/><rect x="8" y="1" width="5" height="5"/><rect x="1" y="8" width="5" height="5"/><rect x="8" y="8" width="5" height="5"/></svg>
+      <span class="sidebar-label">Dashboard</span>
+    </a>
+    <a class="sidebar-item" onclick="showView('updates', 'Updates', this)">
+      <svg class="sidebar-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="7" cy="7" r="6"/><path d="M7 4v3l2 2"/></svg>
+      <span class="sidebar-label">Updates</span>
+      <span class="sidebar-badge new">2 New</span>
+    </a>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Courses</div>
+    <a class="sidebar-item" onclick="showView('course', 'Level I — ICT Market Structure', this)">
+      <svg class="sidebar-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="2" width="12" height="10" rx="1"/><path d="M1 5h12"/><path d="M5 8.5h4"/></svg>
+      <span class="sidebar-label">Level I — ICT Structure</span>
+      <span class="sidebar-badge count">Beginner</span>
+    </a>
+    <a class="sidebar-item" onclick="showView('course', 'Level II — Inception Model', this)">
+      <svg class="sidebar-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="2" width="12" height="10" rx="1"/><path d="M1 5h12"/><path d="M5 8.5h4"/></svg>
+      <span class="sidebar-label">Level II — Inception Model</span>
+      <span class="sidebar-badge count">Inter.</span>
+    </a>
+    <a class="sidebar-item" onclick="showView('course', 'Level III — Frameworks Amplified', this)">
+      <svg class="sidebar-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="2" width="12" height="10" rx="1"/><path d="M1 5h12"/><path d="M5 8.5h4"/></svg>
+      <span class="sidebar-label">Level III — Frameworks</span>
+      <span class="sidebar-badge count">Adv.</span>
+    </a>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Sessions</div>
+    <a class="sidebar-item" onclick="showView('sessions-forecasts', 'Forecasting Sessions', this)">
+      <svg class="sidebar-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 10L4 6l3 2 3-4 3 1"/></svg>
+      <span class="sidebar-label">Forecasting</span>
+    </a>
+    <a class="sidebar-item" onclick="showView('sessions-reviews', 'Trade Reviews', this)">
+      <svg class="sidebar-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="7" cy="7" r="6"/><path d="M7 4v3l2 1.5"/></svg>
+      <span class="sidebar-label">Trade Reviews</span>
+    </a>
+    <a class="sidebar-item" onclick="showView('sessions-live', 'Live Sessions', this)">
+      <svg class="sidebar-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1" y="3" width="12" height="8" rx="1"/><path d="M5.5 5.5l3 1.5-3 1.5z" fill="currentColor" stroke="none"/></svg>
+      <span class="sidebar-label">All Sessions</span>
+    </a>
+  </div>
+
+  <div class="sidebar-divider"></div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-label">Resources</div>
+    <a class="sidebar-item" onclick="showView('pdfs', 'PDF Library', this)">
+      <svg class="sidebar-icon" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M3 1h6l4 4v8H3V1z"/><path d="M9 1v4h4"/><path d="M5 7h4M5 9.5h3"/></svg>
+      <span class="sidebar-label">PDF Library</span>
+    </a>
+  </div>
+</aside>
+
+<!-- ─── MAIN ─── -->
+<main>
+
+  <!-- ── DASHBOARD HOME ── -->
+  <div id="view-home" class="view active">
+    <div class="dash-home">
+      <div class="dash-welcome">
+        <div class="dash-welcome-eyebrow">Welcome back</div>
+        <h1>Good to see you.</h1>
+        <p>Your vault is live. Pick up where you left off, or explore the full curriculum. New updates are in.</p>
+      </div>
+
+      <div class="dash-stats">
+        <div class="dash-stat">
+          <div class="dash-stat-num">42%</div>
+          <div class="dash-stat-label">Overall progress</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-num">18.4h</div>
+          <div class="dash-stat-label">Content watched</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-num">50+</div>
+          <div class="dash-stat-label">Hours available</div>
+        </div>
+        <div class="dash-stat">
+          <div class="dash-stat-num">2</div>
+          <div class="dash-stat-label">New updates</div>
+        </div>
+      </div>
+
+      <div class="section-label">
+        Continue watching
+        <a href="#" onclick="showView('course', 'Level I', document.querySelector('.sidebar-item:nth-child(4))'))">View course →</a>
+      </div>
+      <div class="continue-card" onclick="showView('course', 'Level I — ICT Market Structure', null)">
+        <div class="continue-thumb"><div class="play-btn"></div></div>
+        <div class="continue-meta">
+          <div class="continue-course">Level I — ICT Market Structure Masterclass</div>
+          <div class="continue-title">Module 4 — Fair Value Gaps & How to Trade Them</div>
+          <div class="continue-progress-bar">
+            <div class="continue-progress-fill"></div>
+          </div>
+          <div class="continue-progress-label">42% complete · Lesson 6 of 14</div>
+        </div>
+        <div style="flex-shrink:0;display:flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);">
+          Resume
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+
+      <div class="section-label">
+        Latest updates
+        <a onclick="showView('updates', 'Updates', null)">View all →</a>
+      </div>
+      <div class="updates-list">
+        <div class="update-item">
+          <div class="update-dot"></div>
+          <div class="update-content">
+            <div class="update-tag">Market Update</div>
+            <div class="update-title">Feb 17 — Weekly Bias & Upcoming Setup to Watch</div>
+          </div>
+          <div class="update-date">Today</div>
+        </div>
+        <div class="update-item">
+          <div class="update-dot"></div>
+          <div class="update-content">
+            <div class="update-tag">New Content</div>
+            <div class="update-title">Level II — Module 5 added: Confluence Stacking</div>
+          </div>
+          <div class="update-date">Feb 14</div>
+        </div>
+        <div class="update-item">
+          <div class="update-dot read"></div>
+          <div class="update-content">
+            <div class="update-tag">Session Recording</div>
+            <div class="update-title">Live Forecast Session — Feb 10 recording now live</div>
+          </div>
+          <div class="update-date">Feb 10</div>
+        </div>
+        <div class="update-item">
+          <div class="update-dot read"></div>
+          <div class="update-content">
+            <div class="update-tag">Resource</div>
+            <div class="update-title">Inception Model — Reference PDF updated (v2.1)</div>
+          </div>
+          <div class="update-date">Feb 8</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── COURSE VIEW ── -->
+  <div id="view-course" class="view">
+    <div class="course-view">
+      <div class="course-main">
+        <div class="video-area">
+          <div class="video-grid-bg"></div>
+          <div class="play-overlay">
+            <div class="play-circle">
+              <div class="play-triangle"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="course-meta-bar">
+          <div class="course-meta-course">
+            Level I — ICT Market Structure Masterclass
+            <span>›</span>
+            Module 4
+          </div>
+          <h2 class="course-meta-title">Fair Value Gaps & How to Trade Them</h2>
+          <div class="course-meta-actions">
+            <button class="meta-action-btn primary">▶ Play Lesson</button>
+            <button class="meta-action-btn">✓ Mark Complete</button>
+            <button class="meta-action-btn">⬇ Download Notes</button>
+          </div>
+        </div>
+
+        <div class="progress-section">
+          <span class="progress-text">Module progress</span>
+          <div class="progress-track">
+            <div class="progress-fill"></div>
+          </div>
+          <span class="progress-text">6 / 14 lessons · 42%</span>
+          <div class="course-nav-btns">
+            <button class="course-nav-btn">← Prev</button>
+            <button class="course-nav-btn">Next →</button>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <div class="tab active" onclick="activateTab(this)">Description</div>
+          <div class="tab" onclick="activateTab(this)">Resources</div>
+          <div class="tab" onclick="activateTab(this)">Notes</div>
+        </div>
+
+        <div class="tab-content">
+          <p class="lesson-description">In this lesson, we break down the Fair Value Gap (FVG) — one of the most powerful concepts in institutional price action. You'll learn how to identify valid FVGs, distinguish them from random gaps, and understand the market logic that makes them work.</p>
+          <p class="lesson-description">By the end of this lesson, you'll be able to mark FVGs on any timeframe, understand when price is likely to return to fill them, and use them as entry triggers within a broader market structure context.</p>
+
+          <div class="resource-list">
+            <a href="#" class="resource-item">
+              <div class="resource-icon">PDF</div>
+              <div class="resource-meta">
+                <div class="resource-name">FVG Reference Sheet & Trade Criteria.pdf</div>
+                <div class="resource-type">PDF · 2.4 MB</div>
+              </div>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="var(--text-dim)" stroke-width="1.2"><path d="M6 2v7M3 7l3 3 3-3"/></svg>
+            </a>
+            <a href="#" class="resource-item">
+              <div class="resource-icon">PDF</div>
+              <div class="resource-meta">
+                <div class="resource-name">Module 4 — Chart Markup Examples.pdf</div>
+                <div class="resource-type">PDF · 5.1 MB</div>
+              </div>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="var(--text-dim)" stroke-width="1.2"><path d="M6 2v7M3 7l3 3 3-3"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Curriculum Panel -->
+      <div class="curriculum-panel" style="background:var(--black-2);">
+        <div class="curriculum-header">
+          <div class="curriculum-title">Course Curriculum</div>
+          <div class="curriculum-progress">
+            <div class="curriculum-progress-fill"></div>
+          </div>
+          <div class="curriculum-progress-label">42% complete</div>
+        </div>
+
+        <!-- Module 1 -->
+        <div class="curriculum-section open">
+          <div class="curriculum-section-header" onclick="toggleSection(this)">
+            <span class="csection-name">Module 1 — Foundations</span>
+            <span class="csection-count">5 lessons</span>
+            <span class="csection-chevron">▾</span>
+          </div>
+          <div class="curriculum-lessons">
+            <a class="curriculum-lesson" onclick="void(0)">
+              <div class="lesson-status done">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3 5.5l3.5-3" stroke="var(--black)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="lesson-info">
+                <div class="lesson-name">How Institutions Move Markets</div>
+                <div class="lesson-duration">38 min</div>
+              </div>
+            </a>
+            <a class="curriculum-lesson" onclick="void(0)">
+              <div class="lesson-status done">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3 5.5l3.5-3" stroke="var(--black)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="lesson-info">
+                <div class="lesson-name">Understanding Market Structure</div>
+                <div class="lesson-duration">52 min</div>
+              </div>
+            </a>
+            <a class="curriculum-lesson" onclick="void(0)">
+              <div class="lesson-status done">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3 5.5l3.5-3" stroke="var(--black)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="lesson-info">
+                <div class="lesson-name">Liquidity: Where the Orders Live</div>
+                <div class="lesson-duration">44 min</div>
+              </div>
+            </a>
+            <a class="curriculum-lesson" onclick="void(0)">
+              <div class="lesson-status done">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3 5.5l3.5-3" stroke="var(--black)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="lesson-info">
+                <div class="lesson-name">Session Timing & Market Context</div>
+                <div class="lesson-duration">29 min</div>
+              </div>
+            </a>
+            <a class="curriculum-lesson" onclick="void(0)">
+              <div class="lesson-status done">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3 5.5l3.5-3" stroke="var(--black)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="lesson-info">
+                <div class="lesson-name">Top-Down Multi-Timeframe Analysis</div>
+                <div class="lesson-duration">61 min</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Module 2 -->
+        <div class="curriculum-section open">
+          <div class="curriculum-section-header" onclick="toggleSection(this)">
+            <span class="csection-name">Module 2 — Order Blocks</span>
+            <span class="csection-count">4 lessons</span>
+            <span class="csection-chevron">▾</span>
+          </div>
+          <div class="curriculum-lessons">
+            <a class="curriculum-lesson" onclick="void(0)">
+              <div class="lesson-status done">
+                <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1.5 4L3 5.5l3.5-3" stroke="var(--black)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div class="lesson-info">
+                <div class="lesson-name">What Is an Order Block</div>
+                <div class="lesson-duration">47 min</div>
+              </div>
+            </a>
+            <a class="curriculum-lesson" onclick="void(0)">
+              <div class="lesson-status"></div>
+              <div class="lesson-info">
+                <div class="lesson-name">Breaker Blocks & How to Use Them</div>
+                <div class="lesson-duration">39 min</div>
+              </div>
+            </a>
+            <a class="curriculum-lesson" onclick="void(0)">
+              <div class="lesson-status"></div>
+              <div class="lesson-info">
+                <div class="lesson-name">Mitigation & the Return to POI</div>
+                <div class="lesson-duration">55 min</div>
+              </div>
+            </a>
+            <a class="curriculum-lesson" onclick="void(0)">
+              <div class="lesson-status"></div>
+              <div class="lesson-info">
+                <div class="lesson-name">Combining OBs with Structure</div>
+                <div class="lesson-duration">48 min</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Module 3 -->
+        <div class="curriculum-section">
+          <div class="curriculum-section-header" onclick="toggleSection(this)">
+            <span class="csection-name">Module 3 — Displacement</span>
+            <span class="csection-count">3 lessons</span>
+            <span class="csection-chevron">▾</span>
+          </div>
+          <div class="curriculum-lessons">
+            <a class="curriculum-lesson" onclick="void(0)">
+              <div class="lesson-status"></div>
+              <div class="lesson-info">
+                <div class="lesson-name">Understanding Displacement</div>
+                <div class="lesson-duration">41 min</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Module 4 -->
+        <div class="curriculum-section open">
+          <div class="curriculum-section-header" onclick="toggleSection(this)">
+            <span class="csection-name">Module 4 — Fair Value Gaps</span>
+            <span class="csection-count">4 lessons</span>
+            <span class="csection-chevron">▾</span>
+          </div>
+          <div class="curriculum-lessons">
+            <a class="curriculum-lesson active" onclick="void(0)">
+              <div class="lesson-status active"></div>
+              <div class="lesson-info">
+                <div class="lesson-name">Fair Value Gaps & How to Trade Them</div>
+                <div class="lesson-duration">63 min · Playing</div>
+              </div>
+            </a>
+            <a class="curriculum-lesson" onclick="void(0)">
+              <div class="lesson-status"></div>
+              <div class="lesson-info">
+                <div class="lesson-name">IFVG — The Inverse FVG</div>
+                <div class="lesson-duration">38 min</div>
+              </div>
+            </a>
+            <a class="curriculum-lesson" onclick="void(0)">
+              <div class="lesson-status"></div>
+              <div class="lesson-info">
+                <div class="lesson-name">Using FVGs for Entry Precision</div>
+                <div class="lesson-duration">52 min</div>
+              </div>
+            </a>
+            <a class="curriculum-lesson" onclick="void(0)">
+              <div class="lesson-status"></div>
+              <div class="lesson-info">
+                <div class="lesson-name">FVG + Structure Case Studies</div>
+                <div class="lesson-duration">71 min</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SESSIONS VIEW ── -->
+  <div id="view-sessions-forecasts" class="view">
+    <div class="sessions-view">
+      <div class="dash-welcome" style="margin-bottom:32px;">
+        <div class="dash-welcome-eyebrow">Members Only</div>
+        <h1 style="font-size:32px;">Forecasting Sessions</h1>
+        <p style="margin-top:8px;">Weekly market bias, setup identification, and forward-looking analysis. Every session recorded.</p>
+      </div>
+
+      <div class="sessions-filters">
+        <button class="filter-btn active">All</button>
+        <button class="filter-btn">2026</button>
+        <button class="filter-btn">2025</button>
+        <button class="filter-btn">Weekly Bias</button>
+        <button class="filter-btn">Live Analysis</button>
+      </div>
+
+      <div class="sessions-grid">
+        <div class="session-card">
+          <div class="session-thumb">
+            <div class="session-thumb-overlay"><div class="session-play"></div></div>
+            <div class="session-duration-badge">1:24:18</div>
+          </div>
+          <div class="session-info">
+            <div class="session-tag">Weekly Forecast</div>
+            <div class="session-title">Feb 17 — Weekly Bias, Key Levels & Setup to Watch</div>
+            <div class="session-date">17 Feb 2026</div>
+          </div>
+        </div>
+        <div class="session-card">
+          <div class="session-thumb">
+            <div class="session-thumb-overlay"><div class="session-play"></div></div>
+            <div class="session-duration-badge">58:42</div>
+          </div>
+          <div class="session-info">
+            <div class="session-tag">Weekly Forecast</div>
+            <div class="session-title">Feb 10 — Liquidity Sweep & HTF Bias Confirmed</div>
+            <div class="session-date">10 Feb 2026</div>
+          </div>
+        </div>
+        <div class="session-card">
+          <div class="session-thumb">
+            <div class="session-thumb-overlay"><div class="session-play"></div></div>
+            <div class="session-duration-badge">1:02:09</div>
+          </div>
+          <div class="session-info">
+            <div class="session-tag">Live Analysis</div>
+            <div class="session-title">Feb 6 — Live Market Walk, Entry Execution & Review</div>
+            <div class="session-date">6 Feb 2026</div>
+          </div>
+        </div>
+        <div class="session-card">
+          <div class="session-thumb">
+            <div class="session-thumb-overlay"><div class="session-play"></div></div>
+            <div class="session-duration-badge">47:55</div>
+          </div>
+          <div class="session-info">
+            <div class="session-tag">Weekly Forecast</div>
+            <div class="session-title">Feb 3 — Monthly Close Bias & Weekly Setup Framework</div>
+            <div class="session-date">3 Feb 2026</div>
+          </div>
+        </div>
+        <div class="session-card">
+          <div class="session-thumb">
+            <div class="session-thumb-overlay"><div class="session-play"></div></div>
+            <div class="session-duration-badge">1:11:33</div>
+          </div>
+          <div class="session-info">
+            <div class="session-tag">Weekly Forecast</div>
+            <div class="session-title">Jan 27 — Range Contraction Into Key Supply</div>
+            <div class="session-date">27 Jan 2026</div>
+          </div>
+        </div>
+        <div class="session-card">
+          <div class="session-thumb">
+            <div class="session-thumb-overlay"><div class="session-play"></div></div>
+            <div class="session-duration-badge">39:18</div>
+          </div>
+          <div class="session-info">
+            <div class="session-tag">Live Analysis</div>
+            <div class="session-title">Jan 22 — Intraday Confluence Walk</div>
+            <div class="session-date">22 Jan 2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── SESSIONS REVIEWS ── -->
+  <div id="view-sessions-reviews" class="view">
+    <div class="sessions-view">
+      <div class="dash-welcome" style="margin-bottom:32px;">
+        <div class="dash-welcome-eyebrow">Members Only</div>
+        <h1 style="font-size:32px;">Trade Reviews</h1>
+        <p style="margin-top:8px;">Recorded trade breakdowns — wins, losses, lessons. Everything documented.</p>
+      </div>
+      <div class="sessions-filters">
+        <button class="filter-btn active">All Reviews</button>
+        <button class="filter-btn">Wins</button>
+        <button class="filter-btn">Misses</button>
+        <button class="filter-btn">Lessons</button>
+      </div>
+      <div class="sessions-grid">
+        <div class="session-card">
+          <div class="session-thumb">
+            <div class="session-thumb-overlay"><div class="session-play"></div></div>
+            <div class="session-duration-badge">31:07</div>
+          </div>
+          <div class="session-info">
+            <div class="session-tag">Trade Review</div>
+            <div class="session-title">Clean FVG Entry — How This Setup Paid Out</div>
+            <div class="session-date">12 Feb 2026</div>
+          </div>
+        </div>
+        <div class="session-card">
+          <div class="session-thumb">
+            <div class="session-thumb-overlay"><div class="session-play"></div></div>
+            <div class="session-duration-badge">24:52</div>
+          </div>
+          <div class="session-info">
+            <div class="session-tag">Miss Review</div>
+            <div class="session-title">What I Got Wrong — Premature Entry, No Confirmation</div>
+            <div class="session-date">5 Feb 2026</div>
+          </div>
+        </div>
+        <div class="session-card">
+          <div class="session-thumb">
+            <div class="session-thumb-overlay"><div class="session-play"></div></div>
+            <div class="session-duration-badge">42:19</div>
+          </div>
+          <div class="session-info">
+            <div class="session-tag">Trade Review</div>
+            <div class="session-title">OB + FVG Confluence — Triple R Entry Documented</div>
+            <div class="session-date">29 Jan 2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ALL SESSIONS ── -->
+  <div id="view-sessions-live" class="view">
+    <div class="sessions-view">
+      <div class="dash-welcome" style="margin-bottom:32px;">
+        <div class="dash-welcome-eyebrow">Members Only</div>
+        <h1 style="font-size:32px;">All Sessions</h1>
+        <p style="margin-top:8px;">Every recorded session in one place — forecasts, reviews, and live walkthroughs.</p>
+      </div>
+      <div class="sessions-filters">
+        <button class="filter-btn active">All</button>
+        <button class="filter-btn">Forecasting</button>
+        <button class="filter-btn">Reviews</button>
+        <button class="filter-btn">Live</button>
+      </div>
+      <div class="sessions-grid">
+        <div class="session-card"><div class="session-thumb"><div class="session-thumb-overlay"><div class="session-play"></div></div><div class="session-duration-badge">1:24:18</div></div><div class="session-info"><div class="session-tag">Weekly Forecast</div><div class="session-title">Feb 17 — Weekly Bias & Setup to Watch</div><div class="session-date">17 Feb 2026</div></div></div>
+        <div class="session-card"><div class="session-thumb"><div class="session-thumb-overlay"><div class="session-play"></div></div><div class="session-duration-badge">31:07</div></div><div class="session-info"><div class="session-tag">Trade Review</div><div class="session-title">Clean FVG Entry Breakdown</div><div class="session-date">12 Feb 2026</div></div></div>
+        <div class="session-card"><div class="session-thumb"><div class="session-thumb-overlay"><div class="session-play"></div></div><div class="session-duration-badge">58:42</div></div><div class="session-info"><div class="session-tag">Weekly Forecast</div><div class="session-title">Feb 10 — Liquidity Sweep & HTF Bias</div><div class="session-date">10 Feb 2026</div></div></div>
+        <div class="session-card"><div class="session-thumb"><div class="session-thumb-overlay"><div class="session-play"></div></div><div class="session-duration-badge">1:02:09</div></div><div class="session-info"><div class="session-tag">Live</div><div class="session-title">Feb 6 — Live Entry Execution & Review</div><div class="session-date">6 Feb 2026</div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── UPDATES ── -->
+  <div id="view-updates" class="view">
+    <div class="updates-view">
+      <div class="dash-welcome" style="margin-bottom:48px;">
+        <div class="dash-welcome-eyebrow">From Oliver</div>
+        <h1 style="font-size:32px;">Updates</h1>
+        <p style="margin-top:8px;">Bi-weekly posts — market commentary, new content drops, curriculum notes, and announcements.</p>
+      </div>
+
+      <div class="update-post">
+        <div class="update-post-header">
+          <span class="update-post-tag">Market Update</span>
+          <span class="update-post-date">17 Feb 2026</span>
+        </div>
+        <h2 class="update-post-title">Feb 17 — Weekly Bias & Setups to Have on Radar</h2>
+        <div class="update-post-body">
+          <p>Heading into this week, the <strong>higher timeframe bias remains bearish</strong> on EURUSD following last week's clean displacement below a key daily order block. We're now watching for retracement into the 1.0840 area — a significant FVG and prior OB — for a potential short continuation.</p>
+          <p>For those in Level I, this is a textbook HTF context read. The structure is simple: displacement, FVG left behind, wait for return. Nothing more. The forecasting session is live in the Sessions tab with a full walkthrough.</p>
+          <p><strong>Level II & III members:</strong> I've also dropped the Inception Model overlay for this week's setup in the session recording. Pay attention to where the 4H model aligns with the 1H entry pattern — it's clean.</p>
+        </div>
+      </div>
+
+      <div class="update-post">
+        <div class="update-post-header">
+          <span class="update-post-tag">New Content</span>
+          <span class="update-post-date">14 Feb 2026</span>
+        </div>
+        <h2 class="update-post-title">Level II — Module 5 Now Live: Confluence Stacking</h2>
+        <div class="update-post-body">
+          <p>Module 5 of the Inception Model course is now available. This one covers <strong>confluence stacking</strong> — the systematic process of layering multiple POIs to build a high-conviction entry.</p>
+          <p>It's one of the most practical modules in the curriculum. I'd recommend revisiting the Modules 3 and 4 content before jumping in, especially if you've been away for a while.</p>
+        </div>
+      </div>
+
+      <div class="update-post">
+        <div class="update-post-header">
+          <span class="update-post-tag">Session Recording</span>
+          <span class="update-post-date">10 Feb 2026</span>
+        </div>
+        <h2 class="update-post-title">Feb 10 Forecast — Recording Now Live</h2>
+        <div class="update-post-body">
+          <p>The Feb 10 weekly forecast session has been uploaded to the Sessions area. We covered the liquidity sweep that printed Monday, the HTF bias shift on DXY, and two clean setups that played out on GBPJPY through the week.</p>
+          <p>The session is approximately 58 minutes. A timestamped index is in the session description.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── PDFs ── -->
+  <div id="view-pdfs" class="view">
+    <div class="sessions-view">
+      <div class="dash-welcome" style="margin-bottom:32px;">
+        <div class="dash-welcome-eyebrow">Reference Library</div>
+        <h1 style="font-size:32px;">PDF Library</h1>
+        <p style="margin-top:8px;">All course reference materials, playbooks, and supplementary PDFs in one place.</p>
+      </div>
+      <div class="sessions-filters">
+        <button class="filter-btn active">All</button>
+        <button class="filter-btn">Level I</button>
+        <button class="filter-btn">Level II</button>
+        <button class="filter-btn">Level III</button>
+        <button class="filter-btn">Frameworks</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
+        <a href="#" class="resource-item" style="padding:20px 24px;">
+          <div class="resource-icon" style="width:40px;height:40px;font-size:12px;">PDF</div>
+          <div class="resource-meta">
+            <div class="resource-name">Level I — Full Course Playbook & Reference Guide.pdf</div>
+            <div class="resource-type">Level I · PDF · 14.2 MB · Updated Jan 2026</div>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--text-dim)" stroke-width="1.2"><path d="M7 2v9M3.5 8l3.5 3.5L10.5 8"/></svg>
+        </a>
+        <a href="#" class="resource-item" style="padding:20px 24px;">
+          <div class="resource-icon" style="width:40px;height:40px;font-size:12px;">PDF</div>
+          <div class="resource-meta">
+            <div class="resource-name">Inception Model — Complete Reference PDF (v2.1).pdf</div>
+            <div class="resource-type">Level II · PDF · 8.7 MB · Updated Feb 2026</div>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--text-dim)" stroke-width="1.2"><path d="M7 2v9M3.5 8l3.5 3.5L10.5 8"/></svg>
+        </a>
+        <a href="#" class="resource-item" style="padding:20px 24px;">
+          <div class="resource-icon" style="width:40px;height:40px;font-size:12px;">PDF</div>
+          <div class="resource-meta">
+            <div class="resource-name">Frameworks Amplified — Advanced Confluences Workbook.pdf</div>
+            <div class="resource-type">Level III · PDF · 22.4 MB</div>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--text-dim)" stroke-width="1.2"><path d="M7 2v9M3.5 8l3.5 3.5L10.5 8"/></svg>
+        </a>
+        <a href="#" class="resource-item" style="padding:20px 24px;">
+          <div class="resource-icon" style="width:40px;height:40px;font-size:12px;">PDF</div>
+          <div class="resource-meta">
+            <div class="resource-name">BHT Trade Journal Template — Notion & PDF.pdf</div>
+            <div class="resource-type">All Levels · PDF · 3.1 MB</div>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--text-dim)" stroke-width="1.2"><path d="M7 2v9M3.5 8l3.5 3.5L10.5 8"/></svg>
+        </a>
+        <a href="#" class="resource-item" style="padding:20px 24px;">
+          <div class="resource-icon" style="width:40px;height:40px;font-size:12px;">PDF</div>
+          <div class="resource-meta">
+            <div class="resource-name">Fair Value Gap — Reference Sheet & Criteria Checklist.pdf</div>
+            <div class="resource-type">Level I · PDF · 2.4 MB</div>
+          </div>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--text-dim)" stroke-width="1.2"><path d="M7 2v9M3.5 8l3.5 3.5L10.5 8"/></svg>
+        </a>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  function showView(id, label, clickedEl) {
+    // Hide all
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    // Show target
+    const target = document.getElementById('view-' + id);
+    if (target) target.classList.add('active');
+
+    // Update section name
+    document.getElementById('current-section-name').textContent = label;
+
+    // Update sidebar active
+    if (clickedEl) {
+      document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+      clickedEl.classList.add('active');
+    }
+
+    // Scroll main to top
+    document.querySelector('main').scrollTop = 0;
+  }
+
+  function toggleSection(headerEl) {
+    const section = headerEl.closest('.curriculum-section');
+    section.classList.toggle('open');
+  }
+
+  function activateTab(tabEl) {
+    const tabBar = tabEl.closest('.tab-bar');
+    tabBar.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    tabEl.classList.add('active');
+  }
+
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      this.closest('.sessions-filters').querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

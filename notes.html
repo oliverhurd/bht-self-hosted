@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Notes — Braveheart Trading</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C; --gold-light: #E2C47A; --gold-dim: #8A6E30;
+    --gold-bg: rgba(201,168,76,0.06);
+    --black: #0A0A0A; --black-2: #111111; --black-3: #181818; --black-4: #222222;
+    --border: rgba(201,168,76,0.15); --border-subtle: rgba(255,255,255,0.06);
+    --text: #F0EDE6; --text-muted: #7A7468; --text-dim: #3A3530;
+    --nav-h: 56px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: var(--black); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 300; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 900; opacity: 0.4;
+  }
+
+  /* NAV */
+  nav {
+    height: var(--nav-h); display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; background: rgba(10,10,10,0.95);
+    border-bottom: 1px solid var(--border-subtle); backdrop-filter: blur(20px);
+    position: relative; z-index: 100;
+  }
+  .nav-logo { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .logo-mark { width: 32px; height: 32px; border: 1.5px solid var(--gold); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 13px; font-weight: 700; color: var(--gold); position: relative; flex-shrink: 0; }
+  .logo-mark::before { content: ''; position: absolute; inset: 3px; border: 1px solid rgba(201,168,76,0.25); }
+  .logo-wordmark { display: flex; flex-direction: column; }
+  .logo-wordmark .w1 { font-family: 'Playfair Display', serif; font-size: 12px; font-weight: 600; color: var(--text); letter-spacing: 1.5px; text-transform: uppercase; line-height: 1.1; }
+  .logo-wordmark .w2 { font-family: 'DM Mono', monospace; font-size: 8px; color: var(--gold); letter-spacing: 3px; text-transform: uppercase; }
+  .nav-links { display: flex; align-items: center; gap: 28px; list-style: none; }
+  .nav-links a { font-family: 'DM Mono', monospace; font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a.active { color: var(--gold); }
+  .nav-members { font-family: 'DM Mono', monospace; font-size: 9px; font-weight: 500; letter-spacing: 2px; text-transform: uppercase; color: var(--black); background: var(--gold); padding: 7px 18px; text-decoration: none; transition: background 0.2s; }
+  .nav-members:hover { background: var(--gold-light); }
+
+  /* ─── THREE PANEL LAYOUT ─── */
+  .workspace {
+    display: grid;
+    grid-template-columns: 240px 1fr 1fr;
+    height: calc(100vh - var(--nav-h));
+    overflow: hidden;
+  }
+
+  /* ─── PANEL 1: FILE TREE ─── */
+  .file-tree {
+    background: var(--black-2);
+    border-right: 1px solid var(--border-subtle);
+    overflow-y: auto;
+    padding: 16px 0 40px;
+    user-select: none;
+  }
+
+  .tree-header {
+    padding: 0 16px 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-bottom: 1px solid var(--border-subtle); margin-bottom: 8px;
+  }
+  .tree-title {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    letter-spacing: 2.5px; text-transform: uppercase; color: var(--text-dim);
+  }
+  .tree-search-icon { color: var(--text-dim); cursor: pointer; }
+
+  .folder, .file-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 16px; cursor: pointer;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--text-muted); transition: background 0.1s, color 0.1s;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .folder:hover, .file-item:hover { background: var(--black-3); color: var(--text); }
+  .file-item.active { background: var(--gold-bg); color: var(--gold); }
+
+  .folder-icon, .file-icon { flex-shrink: 0; opacity: 0.5; font-size: 10px; }
+  .folder:hover .folder-icon { opacity: 0.8; }
+
+  .folder-children {
+    display: none; border-left: 1px solid var(--border-subtle); margin-left: 22px;
+  }
+  .folder.open > .folder-children { display: block; }
+
+  /* Override: children sit inside their parent */
+  .folder { flex-direction: column; align-items: flex-start; padding: 0; }
+  .folder-row {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 16px; cursor: pointer;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--text-muted); transition: background 0.1s, color 0.1s;
+    width: 100%;
+  }
+  .folder-row:hover { background: var(--black-3); color: var(--text); }
+  .folder.open > .folder-row { color: var(--text); }
+  .chevron { font-size: 8px; opacity: 0.4; transition: transform 0.2s; }
+  .folder.open > .folder-row .chevron { transform: rotate(90deg); opacity: 0.8; }
+  .folder-children { margin-left: 20px; padding-left: 8px; border-left: 1px solid var(--border-subtle); }
+
+  .tree-spacer { height: 16px; }
+
+  /* ─── PANEL 2: NOTE VIEW ─── */
+  .note-panel {
+    background: var(--black);
+    border-right: 1px solid var(--border-subtle);
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+
+  .note-topbar {
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+    background: var(--black-2);
+  }
+  .breadcrumb {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    letter-spacing: 1px; color: var(--text-dim);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .breadcrumb span { color: var(--text-muted); }
+  .breadcrumb .current { color: var(--gold); }
+
+  .note-content { padding: 36px 40px; flex: 1; }
+
+  .note-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 700; color: var(--text);
+    line-height: 1.2; margin-bottom: 12px;
+  }
+  .note-meta-row {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 28px;
+  }
+  .note-tag {
+    font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--gold-dim);
+    background: var(--gold-bg); border: 1px solid var(--border);
+    padding: 3px 10px;
+  }
+  .note-date {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    color: var(--text-dim); letter-spacing: 0.5px;
+  }
+
+  .note-body {
+    font-size: 13.5px; color: var(--text-muted); line-height: 1.9;
+  }
+  .note-body p { margin-bottom: 16px; }
+  .note-body h3 {
+    font-family: 'Playfair Display', serif; font-size: 17px;
+    font-weight: 600; color: var(--text); margin: 28px 0 12px;
+  }
+  .note-body strong { color: var(--text); font-weight: 500; }
+  .note-body em { color: var(--gold); font-style: italic; }
+  .note-body code {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    background: var(--black-3); border: 1px solid var(--border-subtle);
+    padding: 2px 7px; color: var(--gold-light);
+  }
+
+  .note-callout {
+    background: var(--gold-bg); border-left: 2px solid var(--gold);
+    padding: 14px 18px; margin: 20px 0;
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    color: var(--text-muted); letter-spacing: 0.3px; line-height: 1.7;
+  }
+  .note-callout strong { color: var(--gold); }
+
+  .note-tags-row {
+    display: flex; gap: 8px; margin-top: 32px; padding-top: 20px;
+    border-top: 1px solid var(--border-subtle); flex-wrap: wrap;
+  }
+  .note-pill {
+    font-family: 'DM Mono', monospace; font-size: 8px; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--text-dim);
+    background: var(--black-2); border: 1px solid var(--border-subtle);
+    padding: 4px 10px;
+  }
+
+  /* ─── PANEL 3: CHART PREVIEW ─── */
+  .chart-panel {
+    background: var(--black-3);
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+
+  .chart-panel-header {
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--black-2);
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .chart-panel-title {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    letter-spacing: 2.5px; text-transform: uppercase; color: var(--text-muted);
+  }
+  .chart-panel-sub {
+    font-family: 'DM Mono', monospace; font-size: 9px;
+    color: var(--text-dim); letter-spacing: 0.5px;
+  }
+
+  .chart-examples { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+  .chart-example {
+    background: var(--black-2);
+    border: 1px solid var(--border-subtle);
+    transition: border-color 0.2s;
+    cursor: pointer;
+  }
+  .chart-example:hover { border-color: var(--border); }
+
+  .chart-ex-header {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .chart-ex-pair {
+    font-family: 'DM Mono', monospace; font-size: 10px;
+    font-weight: 500; color: var(--text); letter-spacing: 1px;
+  }
+  .chart-ex-tf {
+    font-family: 'DM Mono', monospace; font-size: 8px;
+    color: var(--gold); letter-spacing: 1px;
+  }
+
+  .chart-ex-svg { display: block; width: 100%; }
+
+  .chart-ex-caption {
+    padding: 8px 14px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .chart-ex-label {
+    font-family: 'DM Mono', monospace; font-size: 8px;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--gold-dim); margin-bottom: 3px;
+  }
+  .chart-ex-desc {
+    font-size: 11px; color: var(--text-muted); line-height: 1.5;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 3px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--black-4); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-dim); }
+
+  @media (max-width: 1000px) {
+    html, body { overflow: auto; }
+    .workspace { grid-template-columns: 200px 1fr; height: auto; overflow: visible; }
+    .chart-panel { display: none; }
+    nav { padding: 0 20px; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 600px) {
+    .workspace { grid-template-columns: 1fr; }
+    .file-tree { height: 220px; border-right: none; border-bottom: 1px solid var(--border-subtle); }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">
+    <div class="logo-mark">BHT</div>
+    <div class="logo-wordmark"><span class="w1">Braveheart</span><span class="w2">Trading</span></div>
+  </a>
+  <ul class="nav-links">
+    <li><a href="about.html">About</a></li>
+    <li><a href="courses.html">Courses</a></li>
+    <li><a href="results.html">Results</a></li>
+    <li><a href="notes.html" class="active">Notes</a></li>
+    <li><a href="affiliates.html">Affiliates</a></li>
+    <li><a href="contribute.html">Contribute</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="braveheart-dashboard.html" class="nav-members">Members →</a>
+</nav>
+
+<div class="workspace">
+
+  <!-- ─── FILE TREE ─── -->
+  <div class="file-tree">
+    <div class="tree-header">
+      <span class="tree-title">BHT Notes</span>
+      <span class="tree-search-icon">⌕</span>
+    </div>
+
+    <!-- Market Structure -->
+    <div class="folder open" id="folder-ms">
+      <div class="folder-row" onclick="toggleFolder('folder-ms')">
+        <span class="chevron">▶</span>
+        <span class="folder-icon">📁</span>
+        <span>Market Structure</span>
+      </div>
+      <div class="folder-children">
+        <div class="file-item active" onclick="loadNote('ms-bos')">
+          <span class="file-icon">📄</span> BOS & CHoCH
+        </div>
+        <div class="file-item" onclick="loadNote('ms-liquidity')">
+          <span class="file-icon">📄</span> Liquidity
+        </div>
+
+        <!-- Nested folder -->
+        <div class="folder" id="folder-ms-fvg">
+          <div class="folder-row" onclick="toggleFolder('folder-ms-fvg')">
+            <span class="chevron">▶</span>
+            <span class="folder-icon">📁</span>
+            <span>Fair Value Gaps</span>
+          </div>
+          <div class="folder-children">
+            <div class="file-item" onclick="loadNote('fvg-basics')">
+              <span class="file-icon">📄</span> FVG Basics
+            </div>
+            <div class="file-item" onclick="loadNote('fvg-ifvg')">
+              <span class="file-icon">📄</span> Inverse FVG
+            </div>
+            <div class="file-item" onclick="loadNote('fvg-trading')">
+              <span class="file-icon">📄</span> Trading FVGs
+            </div>
+          </div>
+        </div>
+
+        <div class="folder" id="folder-ms-ob">
+          <div class="folder-row" onclick="toggleFolder('folder-ms-ob')">
+            <span class="chevron">▶</span>
+            <span class="folder-icon">📁</span>
+            <span>Order Blocks</span>
+          </div>
+          <div class="folder-children">
+            <div class="file-item" onclick="loadNote('ob-id')">
+              <span class="file-icon">📄</span> Identifying OBs
+            </div>
+            <div class="file-item" onclick="loadNote('ob-breaker')">
+              <span class="file-icon">📄</span> Breaker Blocks
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tree-spacer"></div>
+
+    <!-- Trade Setups -->
+    <div class="folder" id="folder-setups">
+      <div class="folder-row" onclick="toggleFolder('folder-setups')">
+        <span class="chevron">▶</span>
+        <span class="folder-icon">📁</span>
+        <span>Trade Setups</span>
+      </div>
+      <div class="folder-children">
+        <div class="file-item" onclick="loadNote('setup-intraday')">
+          <span class="file-icon">📄</span> Intraday Framework
+        </div>
+        <div class="file-item" onclick="loadNote('setup-confluences')">
+          <span class="file-icon">📄</span> Confluence Checklist
+        </div>
+
+        <div class="folder" id="folder-setups-examples">
+          <div class="folder-row" onclick="toggleFolder('folder-setups-examples')">
+            <span class="chevron">▶</span>
+            <span class="folder-icon">📁</span>
+            <span>Chart Examples</span>
+          </div>
+          <div class="folder-children">
+            <div class="file-item" onclick="loadNote('ex-eurusd')">
+              <span class="file-icon">📊</span> EURUSD — OB Entry
+            </div>
+            <div class="file-item" onclick="loadNote('ex-gbpjpy')">
+              <span class="file-icon">📊</span> GBPJPY — FVG Sweep
+            </div>
+            <div class="file-item" onclick="loadNote('ex-nq')">
+              <span class="file-icon">📊</span> NQ — Session Open
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tree-spacer"></div>
+
+    <!-- Psychology -->
+    <div class="folder" id="folder-psych">
+      <div class="folder-row" onclick="toggleFolder('folder-psych')">
+        <span class="chevron">▶</span>
+        <span class="folder-icon">📁</span>
+        <span>Psychology</span>
+      </div>
+      <div class="folder-children">
+        <div class="file-item" onclick="loadNote('psych-patience')">
+          <span class="file-icon">📄</span> Patience as a Skill
+        </div>
+        <div class="file-item" onclick="loadNote('psych-loss')">
+          <span class="file-icon">📄</span> Processing Losses
+        </div>
+        <div class="file-item" onclick="loadNote('psych-routine')">
+          <span class="file-icon">📄</span> Daily Routine SOP
+        </div>
+
+        <div class="folder" id="folder-psych-journal">
+          <div class="folder-row" onclick="toggleFolder('folder-psych-journal')">
+            <span class="chevron">▶</span>
+            <span class="folder-icon">📁</span>
+            <span>Journaling</span>
+          </div>
+          <div class="folder-children">
+            <div class="file-item" onclick="loadNote('journal-template')">
+              <span class="file-icon">📄</span> Journal Template
+            </div>
+            <div class="file-item" onclick="loadNote('journal-review')">
+              <span class="file-icon">📄</span> Weekly Review
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /file-tree -->
+
+  <!-- ─── NOTE PANEL ─── -->
+  <div class="note-panel">
+    <div class="note-topbar">
+      <div class="breadcrumb">
+        BHT Notes <span>›</span> Market Structure <span>›</span> <span class="current" id="breadcrumb-current">BOS & CHoCH</span>
+      </div>
+    </div>
+    <div class="note-content" id="note-content">
+      <!-- Default note: BOS & CHoCH -->
+      <h1 class="note-title" id="note-title">Break of Structure & Change of Character</h1>
+      <div class="note-meta-row">
+        <span class="note-tag" id="note-tag">Market Structure</span>
+        <span class="note-date" id="note-date">Updated 14 Feb 2026</span>
+      </div>
+      <div class="note-body" id="note-body">
+        <p>A <strong>Break of Structure (BOS)</strong> occurs when price takes out a previous swing high or swing low in the direction of the prevailing trend. It is a continuation signal — price is confirming the existing direction.</p>
+
+        <h3>BOS vs CHoCH</h3>
+        <p>A <strong>Change of Character (CHoCH)</strong> is the first BOS against the current trend. This is the earliest signal of a potential reversal — not a confirmation, but a warning. Treat the CHoCH as the market beginning to shift, not having shifted.</p>
+
+        <div class="note-callout">
+          <strong>Key rule:</strong> A BOS in the direction of trend = continuation. A BOS against the prevailing trend = CHoCH. The difference is context, not the candle.
+        </div>
+
+        <h3>Identifying Structure Highs & Lows</h3>
+        <p>Structure points must be <em>significant</em>. A swing high is valid if it has at least two lower highs on either side. Minor internal structure is useful for entries but should not be confused with higher-timeframe swing points used for bias.</p>
+
+        <p>Always identify structure <strong>top-down</strong>: monthly → weekly → daily → 4H → 1H. The higher timeframe defines the narrative. The lower timeframe provides the entry.</p>
+
+        <h3>Common Errors</h3>
+        <p>Traders frequently misidentify CHoCH as confirmed reversal and enter prematurely. Wait for a <code>confirmed BOS</code> on the entry timeframe after a CHoCH on a higher timeframe. This stacking is what creates probability.</p>
+
+        <div class="note-tags-row">
+          <span class="note-pill">#structure</span>
+          <span class="note-pill">#BOS</span>
+          <span class="note-pill">#CHoCH</span>
+          <span class="note-pill">#reversal</span>
+          <span class="note-pill">#continuation</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ─── CHART PANEL ─── -->
+  <div class="chart-panel">
+    <div class="chart-panel-header">
+      <span class="chart-panel-title">Chart Examples</span>
+      <span class="chart-panel-sub">TradingView · Annotated</span>
+    </div>
+    <div class="chart-examples">
+
+      <!-- Chart 1: BOS example -->
+      <div class="chart-example">
+        <div class="chart-ex-header">
+          <span class="chart-ex-pair">EURUSD</span>
+          <span class="chart-ex-tf">4H · BOS</span>
+        </div>
+        <svg class="chart-ex-svg" viewBox="0 0 340 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="160" fill="#111"/>
+          <!-- Grid -->
+          <line x1="0" y1="40" x2="340" y2="40" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+          <line x1="0" y1="80" x2="340" y2="80" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+          <line x1="0" y1="120" x2="340" y2="120" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+          <!-- Swing highs/lows -->
+          <polyline points="0,130 30,115 60,125 90,100 120,112 150,85 180,98 210,72 240,84 270,55 300,66 330,42" stroke="var(--gold)" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+          <!-- BOS line horizontal -->
+          <line x1="150" y1="85" x2="340" y2="85" stroke="rgba(93,175,119,0.4)" stroke-width="1" stroke-dasharray="5 3"/>
+          <text x="155" y="80" fill="#5DAF77" font-family="monospace" font-size="7">BOS ↗</text>
+          <!-- Swing high label -->
+          <text x="85" y="96" fill="rgba(201,168,76,0.7)" font-family="monospace" font-size="7">HH</text>
+          <text x="175" y="94" fill="rgba(201,168,76,0.7)" font-family="monospace" font-size="7">HH</text>
+          <text x="205" y="68" fill="rgba(201,168,76,0.7)" font-family="monospace" font-size="7">HH</text>
+          <!-- HL labels -->
+          <text x="55" y="130" fill="rgba(255,255,255,0.2)" font-family="monospace" font-size="7">HL</text>
+          <text x="115" y="117" fill="rgba(255,255,255,0.2)" font-family="monospace" font-size="7">HL</text>
+          <text x="235" y="90" fill="rgba(255,255,255,0.2)" font-family="monospace" font-size="7">HL</text>
+        </svg>
+        <div class="chart-ex-caption">
+          <div class="chart-ex-label">Break of Structure</div>
+          <div class="chart-ex-desc">Price creates higher highs and higher lows confirming bullish BOS on 4H.</div>
+        </div>
+      </div>
+
+      <!-- Chart 2: CHoCH -->
+      <div class="chart-example">
+        <div class="chart-ex-header">
+          <span class="chart-ex-pair">GBPUSD</span>
+          <span class="chart-ex-tf">1H · CHoCH</span>
+        </div>
+        <svg class="chart-ex-svg" viewBox="0 0 340 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="160" fill="#111"/>
+          <line x1="0" y1="40" x2="340" y2="40" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+          <line x1="0" y1="80" x2="340" y2="80" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+          <line x1="0" y1="120" x2="340" y2="120" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+          <!-- Bearish trend then reversal -->
+          <polyline points="0,30 30,45 60,38 90,58 120,50 150,72 180,60 210,90 240,75 270,110 300,95 340,80" stroke="var(--gold)" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+          <!-- CHoCH line -->
+          <line x1="210" y1="90" x2="340" y2="90" stroke="rgba(192,80,80,0.5)" stroke-width="1" stroke-dasharray="5 3"/>
+          <text x="215" y="86" fill="#C05050" font-family="monospace" font-size="7">CHoCH ↑</text>
+          <!-- Labels -->
+          <text x="55" y="34" fill="rgba(201,168,76,0.7)" font-family="monospace" font-size="7">LH</text>
+          <text x="115" y="46" fill="rgba(201,168,76,0.7)" font-family="monospace" font-size="7">LH</text>
+          <text x="175" y="56" fill="rgba(201,168,76,0.7)" font-family="monospace" font-size="7">LH</text>
+          <text x="265" y="106" fill="rgba(255,255,255,0.25)" font-family="monospace" font-size="7">HL forms</text>
+        </svg>
+        <div class="chart-ex-caption">
+          <div class="chart-ex-label">Change of Character</div>
+          <div class="chart-ex-desc">First BOS against trend — bearish structure begins to lose momentum.</div>
+        </div>
+      </div>
+
+      <!-- Chart 3: Multi-TF -->
+      <div class="chart-example">
+        <div class="chart-ex-header">
+          <span class="chart-ex-pair">NQ</span>
+          <span class="chart-ex-tf">Daily · Structure</span>
+        </div>
+        <svg class="chart-ex-svg" viewBox="0 0 340 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="340" height="160" fill="#111"/>
+          <!-- OB zone -->
+          <rect x="140" y="70" width="60" height="20" fill="rgba(201,168,76,0.08)" stroke="rgba(201,168,76,0.2)" stroke-width="0.5"/>
+          <text x="143" y="67" fill="rgba(201,168,76,0.6)" font-family="monospace" font-size="6">OB</text>
+          <!-- FVG zone -->
+          <rect x="220" y="48" width="50" height="14" fill="rgba(93,175,119,0.07)" stroke="rgba(93,175,119,0.2)" stroke-width="0.5"/>
+          <text x="224" y="45" fill="rgba(93,175,119,0.6)" font-family="monospace" font-size="6">FVG</text>
+          <!-- Price -->
+          <polyline points="0,140 30,130 60,120 90,128 120,110 150,90 170,98 200,82 230,65 260,55 290,42 320,35 340,30" stroke="var(--gold)" stroke-width="1.5" stroke-linejoin="round" fill="none"/>
+          <!-- Volume bars suggestion -->
+          <g opacity="0.15" fill="var(--gold)">
+            <rect x="10" y="148" width="8" height="4"/>
+            <rect x="40" y="146" width="8" height="6"/>
+            <rect x="70" y="145" width="8" height="7"/>
+            <rect x="100" y="143" width="8" height="9"/>
+            <rect x="130" y="140" width="8" height="12"/>
+            <rect x="160" y="144" width="8" height="8"/>
+            <rect x="190" y="139" width="8" height="13"/>
+            <rect x="220" y="136" width="8" height="16"/>
+            <rect x="250" y="133" width="8" height="19"/>
+            <rect x="280" y="130" width="8" height="22"/>
+            <rect x="310" y="127" width="8" height="25"/>
+          </g>
+          <line x1="0" y1="110" x2="340" y2="110" stroke="rgba(255,255,255,0.03)" stroke-width="1"/>
+        </svg>
+        <div class="chart-ex-caption">
+          <div class="chart-ex-label">OB + FVG Confluence</div>
+          <div class="chart-ex-desc">Daily chart showing Order Block below FVG — prime institutional POI zone.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /workspace -->
+
+<script>
+  // Folder toggle
+  function toggleFolder(id) {
+    const folder = document.getElementById(id);
+    folder.classList.toggle('open');
+  }
+
+  // Note data
+  const notes = {
+    'ms-bos': {
+      title: 'Break of Structure & Change of Character',
+      breadcrumb: 'BOS & CHoCH',
+      tag: 'Market Structure',
+      date: 'Updated 14 Feb 2026',
+      body: `
+        <p>A <strong>Break of Structure (BOS)</strong> occurs when price takes out a previous swing high or swing low in the direction of the prevailing trend. It is a continuation signal — price is confirming the existing direction.</p>
+        <h3>BOS vs CHoCH</h3>
+        <p>A <strong>Change of Character (CHoCH)</strong> is the first BOS against the current trend. This is the earliest signal of a potential reversal — not a confirmation, but a warning. Treat the CHoCH as the market beginning to shift, not having shifted.</p>
+        <div class="note-callout"><strong>Key rule:</strong> A BOS in the direction of trend = continuation. A BOS against the prevailing trend = CHoCH. The difference is context, not the candle.</div>
+        <h3>Common Errors</h3>
+        <p>Traders frequently misidentify CHoCH as confirmed reversal and enter prematurely. Wait for a <code>confirmed BOS</code> on the entry timeframe after a CHoCH on a higher timeframe.</p>
+        <div class="note-tags-row"><span class="note-pill">#structure</span><span class="note-pill">#BOS</span><span class="note-pill">#CHoCH</span></div>`
+    },
+    'ms-liquidity': {
+      title: 'Liquidity: Where the Orders Live',
+      breadcrumb: 'Liquidity',
+      tag: 'Market Structure',
+      date: 'Updated 10 Feb 2026',
+      body: `
+        <p><strong>Liquidity</strong> refers to clusters of pending orders in the market — stop losses, limit orders, and take profits sitting at predictable price levels. Institutions need this liquidity to fill large positions.</p>
+        <h3>Types of Liquidity</h3>
+        <p><em>Buy-side liquidity</em> sits above swing highs and equal highs — these are stop losses of short sellers. <em>Sell-side liquidity</em> sits below swing lows and equal lows — stop losses of long traders.</p>
+        <div class="note-callout"><strong>Principle:</strong> Price is drawn to liquidity. When you see a clean equal high or equal low, assume there are orders resting there — and that price may seek them before reversing.</div>
+        <div class="note-tags-row"><span class="note-pill">#liquidity</span><span class="note-pill">#stop-hunt</span><span class="note-pill">#engineering</span></div>`
+    },
+    'psych-patience': {
+      title: 'Patience Is a Technical Skill',
+      breadcrumb: 'Patience as a Skill',
+      tag: 'Psychology',
+      date: 'Updated 8 Feb 2026',
+      body: `
+        <p>In trading, patience is not a virtue — it is a <strong>technical requirement</strong>. Missing a setup because you waited for confirmation is not a failure. Entering early because you couldn't wait is.</p>
+        <h3>What Patience Actually Means</h3>
+        <p>Patience is the gap between seeing a setup and seeing a <em>confirmed</em> setup. Most traders take positions in the gap. Professionals wait until price has demonstrated — not suggested — its intention.</p>
+        <div class="note-callout"><strong>Practice:</strong> After identifying a POI, write down what confirmation you need before entry. Don't deviate. The discipline of the pre-written rule is the practice of patience.</div>
+        <h3>The Cost of Impatience</h3>
+        <p>Premature entries don't just lose money. They distort your data, corrupt your edge calculation, and create psychological noise that makes future decisions worse. One early entry is a system error, not a trade error.</p>
+        <div class="note-tags-row"><span class="note-pill">#psychology</span><span class="note-pill">#patience</span><span class="note-pill">#discipline</span></div>`
+    },
+    'fvg-basics': {
+      title: 'Fair Value Gaps — The Fundamentals',
+      breadcrumb: 'FVG Basics',
+      tag: 'Fair Value Gaps',
+      date: 'Updated 12 Feb 2026',
+      body: `
+        <p>A <strong>Fair Value Gap (FVG)</strong> is a three-candle formation where the middle candle moves so aggressively that the wicks of the first and third candles don't overlap. This leaves a price range untouched — an imbalance.</p>
+        <h3>Why FVGs Matter</h3>
+        <p>Markets are efficient over time. Price tends to return to fill inefficiencies before continuing. The FVG represents displacement — aggressive, institutional movement — and the gap left behind is where price often returns before the next leg.</p>
+        <div class="note-callout"><strong>Entry rule:</strong> Only trade FVGs that formed following a structural break. An FVG in isolation is noise. An FVG following a BOS is a point of interest.</div>
+        <div class="note-tags-row"><span class="note-pill">#FVG</span><span class="note-pill">#imbalance</span><span class="note-pill">#displacement</span></div>`
+    }
+  };
+
+  function loadNote(id) {
+    const data = notes[id];
+    if (!data) return;
+
+    // Update file tree active
+    document.querySelectorAll('.file-item').forEach(el => el.classList.remove('active'));
+    event.currentTarget.classList.add('active');
+
+    // Update note panel
+    document.getElementById('breadcrumb-current').textContent = data.breadcrumb;
+    document.getElementById('note-title').textContent = data.title;
+    document.getElementById('note-tag').textContent = data.tag;
+    document.getElementById('note-date').textContent = data.date;
+    document.getElementById('note-body').innerHTML = data.body;
+  }
+</script>
+</body>
+</html>
